@@ -1,0 +1,230 @@
+@font-face{font-family:ArchiveHand;src:url("../hand.ttf") format("truetype");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#080706;color:#e2d1b1}
+body{margin:0;background:#080706}
+#book{width:100%;min-height:100svh;touch-action:pan-y pinch-zoom}
+.spread{height:100vh;height:100svh;width:100%;display:grid;place-items:center;isolation:isolate;perspective:1350px;position:relative}
+.leaf{grid-area:1/1;height:100%;width:100%;min-width:0;position:relative;transform-origin:left center;backface-visibility:hidden}
+.leaf.front{z-index:2}
+.leaf.art{display:grid;place-items:center}
+.image-mat{width:100%;height:100%;display:grid;place-items:center;container-type:size}
+.plate{position:relative;width:min(100cqw,calc(100cqh * var(--ratio,.75)));height:auto;aspect-ratio:var(--ratio,.75)}
+.plate img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.plate .folio-overlay{position:absolute;inset:0;z-index:1;pointer-events:none}
+.leaf.writing{width:min(100%,41rem);height:calc(100% - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));background:#ccb080 url("../paper.jpg") center/100% 100%;color:#2f2118;display:flex;flex-direction:column;gap:clamp(10px,2.2vh,22px);padding:clamp(20px,4.4vh,42px) clamp(24px,7vw,58px);box-shadow:inset 11px 1px 26px #58391f88,inset -3px -3px 19px #6743208f;clip-path:polygon(.5% 1%,12% .3%,27% .7%,44% 0,67% .6%,80% .1%,98.5% .5%,99% 4%,100% 38%,99.1% 57%,100% 78%,98.9% 99%,77% 99.8%,54% 99.3%,31% 100%,11% 99.5%,.8% 99.9%,0 69%,.7% 38%,0 17%)}
+.writing header{flex:none;padding-bottom:.32rem;border-bottom:1px dashed #60432e78;color:#2d4a60;font:590 1.15rem/1 ArchiveHand,cursive}
+.writing h1{font:650 clamp(1.94rem,7.3vw,3.08rem)/.98 ArchiveHand,cursive;color:#312114;margin:.3rem 0 .15rem;letter-spacing:-.035em;transform:rotate(-1.7deg)}
+.writing .continued h1{font-size:clamp(1.54rem,5.8vw,2.34rem)}
+.prose{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;font:560 clamp(1.22rem,4.9vw,1.52rem)/1.26 ArchiveHand,"Bradley Hand","Segoe Print",Georgia,serif;letter-spacing:.003em;overflow-wrap:break-word;scrollbar-width:thin}
+.prose p{margin:0 0 .46em}.prose p:last-child{margin-bottom:0}
+.prose em{font-weight:650;font-style:normal;color:#29465a}
+.record .prose{font-size:clamp(1.3rem,5.2vw,1.64rem)}
+.record .prose dt{color:#2d4a60;font-weight:650}.record .prose dd{margin:0 0 .45em 1.15em}
+.probe{position:absolute!important;visibility:hidden;pointer-events:none;inset:auto;contain:paint}
+.edge-controls{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between}
+.edge{pointer-events:auto;background:none;border:0;color:#e2d1b1;min-width:24px;width:min(7vw,48px);height:100%;margin:0;padding:0;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+.edge:disabled{pointer-events:none}
+.edge:focus-visible{outline:2px solid #659ac0;outline-offset:-5px}
+.edge:focus-visible::after{content:"›";font:2rem Georgia,serif;text-shadow:0 1px 6px #000}
+.prev:focus-visible::after{content:"‹"}
+.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0;padding:0;border:0}
+.noscript{position:absolute;bottom:1rem;left:1rem}
+@media(max-height:510px){.leaf.writing{gap:8px;padding-top:14px;padding-bottom:14px}.writing h1{font-size:1.7rem}.writing .continued h1{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+#cover .plate{--ratio:0.5000000000}
+#book{position:relative}
+.prose p{margin-bottom:.34em}.prose p:last-child{margin-bottom:0}
+.visually-hidden{top:0;left:0}
+
+/* The view is a book leaf, never a scrolling site. Native pinch zoom stays on. */
+html,body{height:100%;overflow:hidden}
+#book,.spread{height:100vh;height:100dvh;min-height:0;overflow:clip}
+.plate .folio-overlay{display:block;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.edge{width:clamp(28px,10vw,53px)}
+@media(max-width:720px){
+ .leaf.writing{width:100%;height:100%;padding-block:max(26px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-bottom));padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
+}
+@media(max-width:720px) and (max-height:510px){.leaf.writing{padding-block:max(15px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom))}}
+
+/* Both screen halves receive taps; buttons remain available to assistive technology. */
+.spread{cursor:pointer}
+.edge{pointer-events:none}
+
+/* Loose Scrap paper stock and fountain-pen lettering for every written leaf.
+   The original cover, illustrated leaves and Loose Scrap itself remain intact. */
+.leaf.writing{
+ background:#b38250 url("art/loose-scrap-paper.webp") center/100% 100% no-repeat;
+ clip-path:none;box-shadow:none;color:#21130d;
+ padding-block:clamp(29px,5.7dvh,62px) clamp(28px,5.2dvh,57px);
+ padding-inline:clamp(29px,8.5vw,67px);
+ gap:clamp(9px,1.8dvh,20px);
+}
+.writing header{border:none;color:#24426f;font-style:oblique 11deg;font-weight:620;padding-bottom:0;padding-right:6%}
+.writing h1{
+ width:fit-content;max-width:100%;color:#1d120d;
+ font-style:oblique 12deg;font-weight:640;letter-spacing:-.03em;
+ margin:.27rem 0 0;line-height:1.01;transform:rotate(-2.1deg);
+}
+.writing h1::after{
+ content:"";display:block;width:94%;height:.24em;margin:.04em 0 0 -.13em;
+ background:url("art/nib-underline.svg") left center/100% 100% no-repeat;
+}
+.writing .continued h1::after{width:86%;height:.19em}
+.manuscript-kicker{transform:rotate(-1.3deg);transform-origin:left center}
+.writing .prose{color:#21150d;font-style:oblique 11deg;font-weight:585}
+.writing .prose p:nth-child(4n+2){margin-left:.21em}
+.writing .prose em{color:#14366e;text-decoration:underline;text-decoration-thickness:.055em;text-underline-offset:.18em}
+.record .prose dt{color:#19386f}
+@media(max-width:720px){
+ .leaf.writing{
+  padding-block:max(clamp(24px,5.4dvh,52px),env(safe-area-inset-top)) max(clamp(22px,4.9dvh,49px),env(safe-area-inset-bottom));
+  padding-inline:max(clamp(27px,8vw,53px),env(safe-area-inset-left)) max(clamp(25px,7.4vw,52px),env(safe-area-inset-right));
+ }
+}
+@media(max-height:510px){
+ .leaf.writing{padding-block:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
+ .writing h1::after{height:.16em}
+}
+
+/* Ink follows the intact portions of the page instead of crossing its folds. */
+.ink-defs{position:absolute;pointer-events:none}
+.leaf.writing{isolation:isolate}
+.writing header,.writing .prose{mix-blend-mode:multiply}
+.writing header h1,.writing .manuscript-kicker,.writing .prose p,.record .prose dl{filter:url(#nib-soak)}
+.writing h1{color:#24170f}
+.writing .prose{color:#21170f}
+.paper-fold{display:block;pointer-events:none}
+.fold-right{float:right;width:33%;height:31%;shape-outside:polygon(52% 0,100% 0,100% 100%,20% 100%,0 64%,3% 40%,17% 23%,37% 12%);shape-margin:.23rem}
+.fold-left{float:left;width:19%;height:96%;shape-outside:polygon(0 0,3% 0,3% 29%,27% 34%,52% 38%,94% 43%,100% 50%,80% 61%,31% 70%,2% 74%,2% 100%,0 100%);shape-margin:.12rem}
+.writing .prose p:nth-of-type(4n+1){letter-spacing:.014em;transform:rotate(-.35deg);transform-origin:8% center}
+.writing .prose p:nth-of-type(4n+2){letter-spacing:.001em;transform:rotate(.27deg);transform-origin:12% center}
+.writing .prose p:nth-of-type(4n+3){letter-spacing:.009em}
+.writing .prose p:nth-of-type(4n+4){transform:rotate(-.13deg)}
+@supports not (shape-outside:polygon(0 0,100% 0,100% 100%)){.paper-fold{display:none}.writing .prose{padding-inline:11%}}
+/* Measure in the same grid slot and formatting context as the visible leaf. */
+.leaf.probe{position:relative!important;contain:none}
+
+/* Distinct stocks, mirrored and weathered leaf by leaf, without painting
+   over the ink. The statically illustrated leaves never use this treatment. */
+.leaf.writing{background:transparent}
+.writing::before,.writing::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.writing::before{background:var(--paper-asset,url("art/loose-scrap-paper.webp")) center/100% 100% no-repeat;filter:saturate(var(--paper-warmth,1)) brightness(var(--paper-light,1))}
+.writing[data-stock="1"]{--paper-asset:url("art/leaf-dogear.webp")}
+.writing[data-stock="2"]{--paper-asset:url("art/leaf-scorched.webp")}
+.writing.reverse-stock::before{transform:scaleX(-1)}
+.writing::after{
+ background:
+  radial-gradient(ellipse var(--wear-size,22px) calc(var(--wear-size,22px)*1.65) at var(--wear-x,3%) var(--wear-y,40%),var(--wear-hue,#57352840),transparent 94%),
+  radial-gradient(ellipse 12px 32px at 95% var(--wear-two-y,28%),#53301638,transparent 94%);
+ mix-blend-mode:multiply;
+}
+.writing[data-stock="0"] .fold-left{
+ width:23%;
+ shape-outside:polygon(0 0,27% 0,31% 5%,49% 12%,43% 18%,26% 24%,26% 30%,45% 36%,74% 41%,100% 46%,94% 54%,75% 62%,35% 69%,4% 75%,0 100%);
+ shape-margin:.21rem;
+}
+.writing[data-stock="1"] .paper-fold,.writing[data-stock="2"] .paper-fold{display:none}
+.writing[data-stock="1"],.writing[data-stock="2"]{padding-inline:clamp(34px,9.9vw,76px)}
+.writing[data-stock="1"],.writing[data-stock="2"]{padding-top:max(clamp(28px,7.1dvh,65px),env(safe-area-inset-top))}
+.writing[data-stock="1"]{padding-bottom:max(clamp(28px,10.8dvh,99px),env(safe-area-inset-bottom))}
+.writing[data-stock="2"]{padding-bottom:max(clamp(24px,7.1dvh,63px),env(safe-area-inset-bottom))}
+.writing[data-stock="0"] .fold-right{width:34%;shape-margin:.66rem}
+.front-note .author-dedication{margin-top:clamp(22px,5dvh,48px);padding-top:.55em;position:relative;color:#173b72}
+.front-note .author-dedication::before{content:"";position:absolute;top:0;left:0;width:min(36%,9.5rem);height:.26em;background:url("art/nib-underline.svg") left center/100% 100% no-repeat}
+.front-note .dedication-label{font-size:.83em;font-weight:650;letter-spacing:.019em}
+.front-note .dedication-words{font-weight:650;margin-top:.16em;max-width:23ch;transform:rotate(-.65deg);transform-origin:left center}
+@media(max-height:510px){.front-note .author-dedication{margin-top:12px;padding-top:.34em}}
+
+/* Original plates tipped into a single journal leaf. Their files and proportions stay intact. */
+.writing.with-inset{gap:clamp(8px,1.45dvh,16px)}
+.mounted-plate{
+ --inset-size:clamp(105px,25dvh,222px);
+ flex:none;position:relative;display:flex;flex-direction:column;align-items:center;
+ width:fit-content;max-width:100%;margin:0 7% 0 0;
+ border:1px solid #71503680;background:#ad8558 url("../paper.jpg") center/cover;
+ padding:4px 4px 1px;box-shadow:2px 4px 6px #351d1370;
+ transform:rotate(-2.5deg);transform-origin:center;
+}
+.mounted-plate.mount-left{align-self:flex-start;margin:0 0 0 7%}
+.mounted-plate.mount-right{align-self:flex-end;transform:rotate(2.1deg)}
+.mounted-plate::before{
+ content:"";position:absolute;z-index:2;
+ top:-6px;left:34%;width:32%;height:13px;pointer-events:none;
+ background:#c4a474b9;transform:rotate(-4deg);
+ clip-path:polygon(1% 13%,97% 0,100% 88%,3% 100%);
+}
+.mounted-image{height:var(--inset-size);width:calc(var(--inset-size)*var(--inset-ratio));max-width:100%;position:relative}
+.mounted-image img{width:100%;height:100%;display:block;object-fit:contain}
+.plate-corner{
+ display:block;position:absolute;pointer-events:none;
+ width:19%;height:16%;right:-1px;bottom:-1px;
+ background:#b48d60 url("../paper.jpg") center/240% 190%;
+ clip-path:polygon(15% 10%,97% 0%,100% 98%,0 100%);
+ box-shadow:inset 1px 1px 3px #77523780;
+}
+.mounted-plate figcaption{font:650 1rem/1.12 ArchiveHand,cursive;color:#19386f;text-align:center;padding:.15em .3em}
+@media(max-width:360px){.mounted-plate{--inset-size:clamp(93px,23dvh,160px)}}
+@media(max-height:480px){.mounted-plate{--inset-size:clamp(58px,21dvh,105px)}.mounted-plate figcaption{font-size:.86rem}}
+/* The art reduces the prose height, but the paper tears stay in place. */
+.writing.with-inset[data-stock="0"] .fold-right{height:42%}
+.writing.with-inset[data-stock="0"] .fold-left{
+ height:98%;
+ shape-outside:polygon(0 0,27% 0,31% 8%,49% 15%,44% 24%,28% 29%,26% 39%,44% 48%,76% 55%,100% 63%,97% 76%,81% 85%,50% 94%,20% 100%,0 100%);
+}
+.closing-letter .letter-signature{width:fit-content;margin:.58em 0 .85em auto;color:#19386f;font-weight:650;transform:rotate(-6deg)}
+.closing-letter .letter-link{display:inline-flex;align-items:center;min-height:44px;color:#153769;font-weight:700;text-decoration-thickness:.075em;text-underline-offset:.2em}
+.closing-letter .letter-link:focus-visible{outline:2px solid #153769;outline-offset:3px}
+.closing-letter .letter-note{color:#423526;font-size:.82em;margin:.08em 0 0}
+.dedication-leaf .dedication-words{color:#16366a;font-weight:650;margin-bottom:0}
+.dedication-leaf .dreamers-heading{
+ width:fit-content;margin:clamp(.75rem,3.0dvh,1.65rem) 0 .35em;
+ color:#203d6d;font:650 oblique clamp(1.52rem,6vw,2.2rem)/1 ArchiveHand,cursive;
+ transform:rotate(-1.3deg);transform-origin:left center
+}
+.dedication-leaf .dreamers-heading{font-style:oblique;font-family:ArchiveHand,cursive;font-size:clamp(1.52rem,6vw,2.2rem);line-height:1;font-weight:650}
+.dedication-leaf .letter-signature{margin:.36em 0 .18em auto}
+/* Empty photo mount inside Strange’s introduction. */
+.front-note .wall-hanger-mount{
+ flex:none;align-self:center;position:relative;width:fit-content;max-width:100%;
+ margin:0 0 0 5%;padding:5px 5px 2px;background:#bea073 url("../paper.jpg") center/100% 100%;
+ border:1px solid #7151349a;box-shadow:2px 4px 5px #41261778;transform:rotate(-2.6deg)
+}
+.wall-hanger-mount::before{
+ content:"";position:absolute;z-index:1;top:-7px;left:33%;width:34%;height:14px;
+ background:#c5a77cbd;transform:rotate(4deg);clip-path:polygon(0 7%,98% 0,100% 88%,4% 100%)
+}
+.wall-hanger-mount .photo-window{
+ height:clamp(90px,22dvh,196px);aspect-ratio:4/5;
+ background:linear-gradient(152deg,#64472521,#d6c09819 47%,#75542629),url("../paper.jpg") center/cover;
+ border:1px solid #77573971;box-shadow:inset 1px 2px 4px #61402255;overflow:hidden
+}
+.wall-hanger-mount :is(.photo-window img,img.photo-window){display:block;width:100%;height:100%;object-fit:contain}
+.wall-hanger-mount figcaption{color:#25436d;text-align:center;padding:.13em 0 0;font:620 1.04rem/1.15 ArchiveHand,cursive}
+@media(max-height:510px){.wall-hanger-mount .photo-window{height:clamp(62px,18dvh,94px)}}
+.dream-dialog{
+ color:#2a190f;background:#bf995f url("art/leaf-dogear.webp") center/100% 100% no-repeat;
+ border:0;width:min(calc(100vw - 14px),37rem);max-width:none;max-height:calc(100dvh - 14px);
+ padding:clamp(25px,7vw,47px);box-shadow:0 .75rem 3rem #000a;overscroll-behavior:contain
+}
+.dream-dialog::backdrop{background:#080706f2}
+.dream-form{font:570 1.2rem/1.2 ArchiveHand,Georgia,serif;color:#301f15}
+.dream-form header{display:flex;align-items:baseline;justify-content:space-between;gap:.4em;flex-wrap:wrap}
+.dream-form h1{font:650 clamp(2rem,8vw,3rem)/.95 ArchiveHand,cursive;margin:0;color:#29190e}
+.dream-form h1:focus{outline:none}
+.dream-form button,.dream-fallback{font:670 1.2rem/1.05 ArchiveHand,cursive;cursor:pointer}
+.dream-form .dream-close,.dream-fallback{min-height:44px;border:0;background:none;color:#16396c;text-decoration:underline;text-underline-offset:.18em;padding:.2em 0}
+.dream-form label{display:block;color:#301c10;margin:.58em 0 .12em;font-weight:650}
+.dream-form label small{font-size:.82em}
+.dream-form :is(input,textarea){width:100%;display:block;border:1px solid #6d4d3399;border-radius:2px;background:#f3d39b91;color:#24160c;font:580 1.18rem/1.15 ArchiveHand,Georgia,serif;padding:.42em .48em}
+.dream-form textarea{min-height:78px;resize:vertical}
+.dream-form :is(input,textarea):focus{outline:2px solid #234a79;outline-offset:1px}
+.dream-form .dream-caption,.dream-form .dream-privacy{margin:.33em 0;color:#423022}
+.dream-form .dream-privacy{font-size:1rem;line-height:1.13;margin:.48em 0}
+.dream-form .dream-submit{min-height:44px;border:1px solid #243f62;background:#243f62;color:#fcdfaa;padding:.23em .75em}
+.dream-form .dream-submit:disabled{opacity:.55;cursor:wait}
+.dream-status{font-size:1rem;color:#183c68;margin:.32em 0}
+.dream-status:empty{display:none}
+.dream-fallback:not([hidden]){display:inline-flex;align-items:center}
+
+.front-note .archive-entry-link{display:inline-flex;align-items:center;min-height:44px;color:#153769;font-weight:650;text-decoration-thickness:.07em;text-underline-offset:.19em;margin-top:.3em}
+.front-note .archive-entry-link:focus-visible{outline:2px solid #153769;outline-offset:3px}

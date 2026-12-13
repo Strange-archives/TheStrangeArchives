@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Open Card 001: The Remnant, the illustrated journal from The Strange Archive.">
+<meta name="theme-color" content="#080706">
+<title>Card 001: The Remnant | The Strange Archive</title>
+<link rel="stylesheet" href="journal.css">
+<link rel="preload" as="image" href="art/cover.jpg" fetchpriority="low">
+<script src="story.js" defer></script>
+<script src="journal.js" defer></script>
+</head>
+<body>
+<svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <defs><filter id="nib-soak" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="2" seed="13" result="fibres"/>
+  <feDisplacementMap in="SourceGraphic" in2="fibres" scale=".53" xChannelSelector="R" yChannelSelector="G" result="uneven"/>
+  <feColorMatrix in="fibres" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .34 .24 .16 0 .61" result="ink-pressure"/>
+  <feComposite in="uneven" in2="ink-pressure" operator="in"/>
+ </filter></defs>
+</svg>
+<main id="book" aria-label="The Remnant journal. Tap the right side for the next leaf or the left side for the previous leaf. You can also swipe.">
+ <div class="spread" id="spread">
+  <article class="leaf art" id="cover"><div class="image-mat"><div class="plate"><img src="art/bound-cover.webp" alt="Closed black leather journal with three blue claw marks." fetchpriority="high"></div></div></article>
+ </div>
+ <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+ <div class="edge-controls" aria-label="Turn leaves">
+  <button class="edge prev" type="button" aria-label="Previous leaf" disabled></button>
+  <button class="edge next" type="button" aria-label="Next leaf"></button>
+ </div>
+ <noscript><p class="noscript">Enable JavaScript to open the journal.</p></noscript>
+</main>
+<dialog class="dream-dialog" id="dream-letter" aria-labelledby="dream-letter-title">
+ <form class="dream-form" action="https://formspree.io/f/xeakgopd" method="post">
+  <header>
+   <h1 id="dream-letter-title" tabindex="-1">Write to Strange</h1>
+   <button type="button" class="dream-close">Back to the journal</button>
+  </header>
+  <p class="dream-caption">Leave your nightmare. No name or email required.</p>
+  <label for="dream-letter-alias">What shall I call you? <small>(Optional)</small></label>
+  <input id="dream-letter-alias" name="alias" maxlength="80" placeholder="Anonymous" autocomplete="off">
+  <label for="dream-letter-message">What did you see?</label>
+  <textarea id="dream-letter-message" name="message" rows="4" maxlength="12000" required></textarea>
+  <p class="dream-privacy">Your letter goes privately to the Archive through Formspree. Leave out anything that identifies you if you don’t want to share it.</p>
+  <button class="dream-submit" type="submit">Send letter to Strange</button>
+  <p class="dream-status" role="status" aria-live="polite"></p>
+  <a class="dream-fallback" href="https://strange-archives.github.io/TheStrangeArchives/#letter" hidden>Open the original letter form</a>
+ </form>
+</dialog>
+</body>
+</html>
